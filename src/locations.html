@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="api-base-url" content="">
+  <meta name="description" content="Learn how Project Green Country approaches public planting location reporting and verification.">
+  <meta property="og:title" content="Planting Locations | Project Green Country">
+  <meta property="og:description" content="Public map data is shared only when planting locations can be confirmed as approved and verified.">
+  <title>Planting Locations | Project Green Country</title>
+  <link rel="stylesheet" href="/css/globals.css">
+</head>
+<body>
+  <div id="navbar"></div>
+  <main id="main-content">
+    <header class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Where the work takes root</p>
+        <h1>Planting locations, shared responsibly.</h1>
+        <p class="lead">Location information should be useful, accurate, and connected to verified planting records. We will not publish map markers from a feed that cannot establish that connection.</p>
+      </div>
+    </header>
+    <section class="section">
+      <div class="container">
+        <div id="verified-location-map" data-verified-location-map></div>
+        <div class="intro-grid" style="margin-top:54px">
+          <div>
+            <p class="eyebrow">Why no map pins?</p>
+            <h2>Accuracy matters more than a full map.</h2>
+            <p>The current public locations endpoint lists locations marked public, but it does not confirm that each one has an approved, independently verified planting record. Displaying those coordinates as verified planting sites could misrepresent project activity.</p>
+            <p>When the backend can return locations with that verification relationship, this page can safely show an interactive map and public site details.</p>
+          </div>
+          <img class="editorial-image" src="/public/images/pic6.jpg" alt="Aerial view of dense green forest canopy" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </section>
+    <section class="section section--pale">
+      <div class="container section-heading">
+        <p class="eyebrow">Public data standard</p>
+        <h2>Only approved, verified, non-test records belong in official public progress.</h2>
+        <p class="lead">See the project reporting rules and current verified totals on the impact page.</p>
+        <a class="button" href="/impact.html#verification">Review verification standards</a>
+      </div>
+    </section>
+  </main>
+  <div id="footer"></div>
+  <script type="module">
+    import { renderNavbar } from "/components/navbar.js";
+    import { renderFooter } from "/components/footer.js";
+    import { initPublicPage } from "/public-pages.js";
+    renderNavbar();
+    renderFooter();
+    initPublicPage();
+  </script>
+</body>
+</html>

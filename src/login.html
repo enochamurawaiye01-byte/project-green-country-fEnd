@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="api-base-url" content="">
+  <meta name="description" content="Authorized staff sign-in for Project Green Country.">
+  <title>Staff Sign In | Project Green Country</title>
+  <link rel="stylesheet" href="/css/globals.css">
+</head>
+<body>
+  <div id="navbar"></div>
+  <main id="main-content" class="container login-wrap">
+    <section class="login-panel" aria-labelledby="login-title">
+      <p class="eyebrow">Authorized staff</p>
+      <h1 id="login-title">Sign in to the project workspace.</h1>
+      <p>Access is limited to accounts created by an authorized project administrator.</p>
+      <div id="login-notice" class="notice notice--error" role="alert" hidden></div>
+      <form id="login-form">
+        <div class="form-field" style="margin-bottom:17px">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" maxlength="254" required>
+        </div>
+        <div class="form-field">
+          <label for="password">Password</label>
+          <div class="password-control">
+            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+            <button class="password-toggle" id="toggle-password" type="button" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <div class="form-actions"><button class="button" id="login-submit" type="submit">Sign in</button></div>
+        <p class="status-line" id="login-status" role="status" aria-live="polite"></p>
+      </form>
+      <p style="font-size:.86rem;color:var(--muted)">Your session token is held in this browser tab and is cleared when you sign out or the session expires. Never share your password or token.</p>
+    </section>
+  </main>
+  <div id="footer"></div>
+  <script type="module">
+    import { renderNavbar } from "/components/navbar.js";
+    import { renderFooter } from "/components/footer.js";
+    import { api, saveSession, getToken, clearSession } from "/lib/api.js";
+    renderNavbar();
+    renderFooter();
+    const form = document.getElementById("login-form");
+    const password = document.getElementById("password");
+    const notice = document.getElementById("login-notice");
+    const status = document.getElementById("login-status");
+    const submit = document.getElementById("login-submit");
+    if (new URLSearchParams(location.search).has("expired")) {
+      notice.hidden = false;
+      notice.textContent = "Your session expired. Please sign in again.";
+    }
+    if (getToken()) {
+      try {
+        await api("/auth/profile");
+        location.replace("/admin/index.html");
+      } catch {
+        clearSession();
+      }
+    }
+    document.getElementById("toggle-password").addEventListener("click", (event) => {
+      const showing = password.type === "password";
+      password.type = showing ? "text" : "password";
+      event.currentTarget.textContent = showing ? "Hide" : "Show";
+      event.currentTarget.setAttribute("aria-pressed", String(showing));
+    });
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      notice.hidden = true;
+      submit.disabled = true;
+      status.textContent = "Signing in…";
+      try {
+        const result = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: form.elements.email.value.trim(),
+            password: form.elements.password.value,
+          }),
+        });
+        if (!result?.success || !result.token || !result.user) throw new Error(result?.message || "Unexpected sign-in response.");
+        saveSession(result.token, result.user);
+        location.replace("/admin/index.html");
+      } catch (error) {
+        notice.hidden = false;
+        notice.textContent = error.message || "Unable to sign in.";
+        status.textContent = "";
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

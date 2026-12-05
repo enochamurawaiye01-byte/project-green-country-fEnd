@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="api-base-url" content="">
+  <meta name="description" content="Explore verified planting progress for Project Green Country. Public totals include approved, independently verified, non-test records.">
+  <meta property="og:title" content="Our Impact | Project Green Country">
+  <meta property="og:description" content="Verified planting progress, reporting periods, and the standards behind public project totals.">
+  <title>Our Impact | Project Green Country</title>
+  <link rel="stylesheet" href="/css/globals.css">
+</head>
+<body>
+  <div id="navbar"></div>
+  <main id="main-content">
+    <header class="page-hero">
+      <div class="container">
+        <p class="eyebrow">Measured with care</p>
+        <h1>Progress that is transparent, verified, and grounded in the field.</h1>
+        <p class="lead">Project Green Country aims to plant five million trees between 2027 and 2032. Published progress comes from records that have been approved and independently verified.</p>
+      </div>
+    </header>
+    <section class="section">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Project target · 2027–2032</p>
+          <h2>Five million trees is a commitment—not a reported achievement.</h2>
+          <p>Actual counts below are requested from the project reporting service. If the service is unavailable, the page will say so rather than substitute estimates.</p>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><strong data-stat="verified">—</strong><span>Verified trees in project period</span></div>
+          <div class="metric"><strong data-stat="records">—</strong><span>Verified planting records in period</span></div>
+          <div class="metric"><strong data-stat="percentage">—</strong><span>Progress toward target</span></div>
+          <div class="metric"><strong data-stat="remaining">—</strong><span>Remaining to target</span></div>
+          <div class="metric"><strong data-stat="cumulative">—</strong><span>All-time verified trees</span></div>
+          <div class="metric"><strong data-stat="project-period">—</strong><span>Official target period</span></div>
+        </div>
+        <p class="status-line" data-stats-loading role="status">Loading verified project data…</p>
+        <div class="notice notice--error" data-stats-error hidden role="alert"></div>
+        <button class="button button--small" data-stats-retry hidden type="button">Retry data request</button>
+        <div style="margin-top:24px">
+          <div class="progress-track" style="background:#e2e8e3" role="progressbar" aria-label="Verified progress toward project target" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" data-progress-fill></div>
+          </div>
+          <p><strong data-stat="percentage">—</strong> of the five-million-tree target</p>
+        </div>
+      </div>
+    </section>
+    <section class="section section--pale">
+      <div class="container impact-layout">
+        <div>
+          <p class="eyebrow">Reporting periods</p>
+          <h2>Current progress by week, month, and year.</h2>
+          <p>Period boundaries use Africa/Lagos time. Targets remain explicitly unconfigured when none is active.</p>
+          <p class="status-line" data-period="weekly">—</p>
+          <p class="status-line" data-period="monthly">—</p>
+          <p class="status-line" data-period="yearly">—</p>
+        </div>
+        <div class="chart-panel">
+          <h3>Verified trees against configured targets</h3>
+          <div id="progress-chart" aria-live="polite">Loading reporting periods…</div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="verification">
+      <div class="container intro-grid">
+        <div>
+          <p class="eyebrow">Verification standard</p>
+          <h2>Submitted does not mean counted.</h2>
+          <p class="lead">A planting record must be approved, then independently verified by an authorized reviewer who is not its submitter or approver. Test records, unverified records, and future planting dates are excluded from official public totals.</p>
+          <p>Where planting-date reports are provided, they use the planting date and only eligible verified records. Public statistics show aggregate figures and do not expose private evidence or staff information.</p>
+        </div>
+        <img class="editorial-image" src="/public/images/pic1.jpg" alt="A green woodland path beneath a thriving tree canopy" loading="lazy" decoding="async">
+      </div>
+    </section>
+    <section class="section section--pale">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">A six-year horizon</p>
+          <h2>2027 to 2032</h2>
+          <p>Public progress is reported against the stated project period; no annual milestones are invented where targets have not been configured.</p>
+        </div>
+        <div class="timeline" aria-label="Project timeline from 2027 to 2032">
+          <div class="timeline-item"><strong>2027</strong><span>Project period</span></div>
+          <div class="timeline-item"><strong>2028</strong><span>Project period</span></div>
+          <div class="timeline-item"><strong>2029</strong><span>Project period</span></div>
+          <div class="timeline-item"><strong>2030</strong><span>Project period</span></div>
+          <div class="timeline-item"><strong>2031</strong><span>Project period</span></div>
+          <div class="timeline-item"><strong>2032</strong><span>Project period</span></div>
+        </div>
+      </div>
+    </section>
+    <section class="closing-cta">
+      <div class="container">
+        <p class="eyebrow" style="color:#c4f1cf">Responsible reporting</p>
+        <h2>Real impact deserves careful measurement.</h2>
+        <p>Explore how the initiative works and why verification is part of every public figure.</p>
+        <a class="button button--light" href="/get-involved.html">Get involved</a>
+      </div>
+    </section>
+  </main>
+  <div id="footer"></div>
+  <script type="module">
+    import { renderNavbar } from "/components/navbar.js";
+    import { renderFooter } from "/components/footer.js";
+    import { initPublicPage } from "/public-pages.js";
+    renderNavbar();
+    renderFooter();
+    initPublicPage();
+  </script>
+</body>
+</html>

@@ -104,7 +104,21 @@ async function loadDashboard(root, user) {
   ]);
   let figures = null;
   let plantings = [];
-  if (statsResult.status === "fulfilled" && statsResult.value?.success) figures = statsResult.value.data;
+  if (statsResult.status === "fulfilled" && statsResult.value?.success) {
+    const data = statsResult.value.data;
+    const projectTrees = data?.projectPeriod?.verifiedApprovedTrees;
+    const projectPercentage = data?.projectPeriod?.percentageCompleted;
+    if (
+      Number.isSafeInteger(projectTrees) &&
+      projectTrees >= 0 &&
+      typeof projectPercentage === "number" &&
+      Number.isFinite(projectPercentage) &&
+      typeof data?.targetPeriod?.startDate === "string" &&
+      typeof data?.targetPeriod?.endDate === "string"
+    ) {
+      figures = data;
+    }
+  }
   if (plantsResult.status === "fulfilled" && plantsResult.value?.success) plantings = plantsResult.value.plantings || [];
   if (!figures && !plantings.length) {
     statsNode.innerHTML = `<div class="notice notice--error" role="alert">Dashboard data is currently unavailable. Confirm the API and database connection, then retry.</div><button class="button button--small" id="retry-dashboard" type="button">Retry</button>`;
@@ -340,7 +354,24 @@ async function loadReports(root, user) {
     results.innerHTML = `<p class="status-line">Loading verified records…</p>`;
     try {
       const data = await api(`/reports/plantings?${params}`);
-      if (!data?.success || !Array.isArray(data.groups)) throw new Error("Unexpected report response.");
+      if (
+        !data?.success ||
+        !Number.isSafeInteger(data.totalTrees) ||
+        data.totalTrees < 0 ||
+        !Number.isSafeInteger(data.totalRecords) ||
+        data.totalRecords < 0 ||
+        !["day", "month", "species", "location"].includes(data.groupBy) ||
+        !Array.isArray(data.groups) ||
+        data.groups.some((group) =>
+          typeof group.group !== "string" ||
+          !Number.isSafeInteger(group.trees) ||
+          group.trees < 0 ||
+          !Number.isSafeInteger(group.records) ||
+          group.records < 0
+        )
+      ) {
+        throw new Error("The reports service returned incomplete or invalid data.");
+      }
       results.innerHTML = `<div class="metric-grid"><div class="metric"><strong>${numberFormat.format(data.totalTrees)}</strong><span>Verified trees</span></div><div class="metric"><strong>${numberFormat.format(data.totalRecords)}</strong><span>Verified records</span></div><div class="metric"><strong>${escapeHtml(data.groupBy)}</strong><span>Grouping</span></div></div>
         <div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>Period / group</th><th>Verified trees</th><th>Records</th></tr></thead><tbody>${data.groups.length ? data.groups.map((group) => `<tr><td>${escapeHtml(group.group)}</td><td>${numberFormat.format(group.trees)}</td><td>${numberFormat.format(group.records)}</td></tr>`).join("") : tableEmpty("No verified planting activity in this date range.", 3)}</tbody></table></div>`;
     } catch (error) {

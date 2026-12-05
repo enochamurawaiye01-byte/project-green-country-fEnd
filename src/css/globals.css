@@ -93,6 +93,13 @@ p { color: var(--slate); }
 .hero-period { margin-top: 42px; color: #e1eee4; font-size: .88rem; letter-spacing: .04em; }
 .intro-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(38px, 8vw, 100px); }
 .editorial-image { width: 100%; min-height: 400px; max-height: 570px; object-fit: cover; }
+.image-figure { min-width: 0; margin: 0; }
+.image-caption { margin-top: 9px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.faq-section { max-width: 880px; }
+.faq-item { padding: 18px 0; border-top: 1px solid var(--line); }
+.faq-item:last-child { border-bottom: 1px solid var(--line); }
+.faq-item summary { color: var(--deep); cursor: pointer; font-family: Manrope, sans-serif; font-weight: 700; }
+.faq-item p { margin: 12px 0 0; color: var(--muted); }
 .intro-copy h2 { max-width: 570px; }
 .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 44px; border-top: 1px solid var(--line); }
 .stat-item { padding: 22px 18px 0 0; }

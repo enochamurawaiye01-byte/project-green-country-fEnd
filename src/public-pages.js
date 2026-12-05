@@ -41,16 +41,31 @@ function showStatsError(error) {
 }
 
 function renderStats(stats) {
-  const verified = Number(stats?.projectPeriod?.verifiedApprovedTrees);
-  const cumulative = Number(stats?.cumulative?.verifiedApprovedTrees);
-  const percentage = Number(stats?.projectPeriod?.percentageCompleted);
-  const verifiedRecords = Number(stats?.projectPeriod?.verifiedApprovedRecords);
+  const verified = stats?.projectPeriod?.verifiedApprovedTrees;
+  const cumulative = stats?.cumulative?.verifiedApprovedTrees;
+  const percentage = stats?.projectPeriod?.percentageCompleted;
+  const verifiedRecords = stats?.projectPeriod?.verifiedApprovedRecords;
+  const treesRemaining = stats?.projectPeriod?.treesRemaining;
+  const targetTrees = stats?.overallTargetTrees;
+  const isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
+  const periods = ["weekly", "monthly", "yearly"].map((key) => stats?.periods?.[key]);
   if (
-    !Number.isFinite(verified) ||
-    !Number.isFinite(cumulative) ||
-    !Number.isFinite(verifiedRecords) ||
-    !Number.isFinite(Number(stats?.projectPeriod?.treesRemaining)) ||
-    !Number.isFinite(Number(stats?.overallTargetTrees))
+    !isFiniteNumber(verified) ||
+    !isFiniteNumber(cumulative) ||
+    !isFiniteNumber(percentage) ||
+    !isFiniteNumber(verifiedRecords) ||
+    !isFiniteNumber(treesRemaining) ||
+    !isFiniteNumber(targetTrees) ||
+    typeof stats?.targetPeriod?.startDate !== "string" ||
+    typeof stats?.targetPeriod?.endDate !== "string" ||
+    periods.some((period) =>
+      !period ||
+      !isFiniteNumber(period.trees) ||
+      !isFiniteNumber(period.records) ||
+      (period.targetTrees !== null && !isFiniteNumber(period.targetTrees)) ||
+      typeof period.startDate !== "string" ||
+      typeof period.endDate !== "string"
+    )
   ) {
     throw new Error("The statistics service returned incomplete verified progress.");
   }
@@ -59,14 +74,14 @@ function renderStats(stats) {
   setText("[data-stat='verified']", numberFormat.format(verified));
   setText("[data-stat='records']", numberFormat.format(verifiedRecords));
   setText("[data-stat='cumulative']", numberFormat.format(cumulative));
-  setText("[data-stat='target']", numberFormat.format(Number(stats.overallTargetTrees)));
-  setText("[data-stat='remaining']", numberFormat.format(Number(stats.projectPeriod.treesRemaining)));
-  setText("[data-stat='percentage']", Number.isFinite(percentage) ? `${percentage.toFixed(2)}%` : "Unavailable");
+  setText("[data-stat='target']", numberFormat.format(targetTrees));
+  setText("[data-stat='remaining']", numberFormat.format(treesRemaining));
+  setText("[data-stat='percentage']", `${percentage.toFixed(2)}%`);
   setText("[data-stat='project-period']", `${stats.targetPeriod.startDate} – ${stats.targetPeriod.endDate}`);
   const bar = document.querySelector("[data-progress-fill]");
   if (bar) {
-    bar.style.width = `${Math.max(0, Math.min(100, Number.isFinite(percentage) ? percentage : 0))}%`;
-    bar.setAttribute("aria-valuenow", String(Math.max(0, Math.min(100, percentage || 0))));
+    bar.style.width = `${Math.max(0, Math.min(100, percentage))}%`;
+    bar.setAttribute("aria-valuenow", String(Math.max(0, Math.min(100, percentage))));
   }
   document.querySelectorAll("[data-stats-error]").forEach((node) => { node.hidden = true; });
   document.querySelectorAll("[data-stats-retry]").forEach((button) => { button.hidden = true; });
@@ -80,7 +95,7 @@ function renderStats(stats) {
   Object.entries(periodLabels).forEach(([key, period]) => {
     const node = document.querySelector(`[data-period="${key}"]`);
     if (!node || !period) return;
-    node.textContent = `${numberFormat.format(Number(period.trees || 0))} verified trees · ${period.startDate} to ${period.endDate}`;
+    node.textContent = `${numberFormat.format(period.trees)} verified trees · ${period.startDate} to ${period.endDate}`;
   });
 }
 

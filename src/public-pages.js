@@ -35,9 +35,62 @@ function showStatsError(error) {
   document.querySelectorAll("[data-stat]").forEach((node) => {
     node.textContent = "Unavailable";
   });
+  document.querySelectorAll("[data-tree-count]").forEach((node) => {
+    node.textContent = "Unavailable";
+  });
   document.querySelectorAll("[data-stats-retry]").forEach((button) => {
     button.hidden = false;
   });
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+export async function loadTreeCatalogue() {
+  const root = document.getElementById("tree-catalogue");
+  if (!root) return;
+  root.innerHTML = `<p class="status-line" role="status">Loading available tree types and prices…</p>`;
+  try {
+    const response = await api("/trees");
+    if (!response?.success || !Array.isArray(response.trees)) {
+      throw new Error("The tree catalogue returned an unexpected response.");
+    }
+    if (response.trees.some((tree) =>
+      typeof tree?.name !== "string" ||
+      !tree.name.trim() ||
+      !Number.isSafeInteger(tree.priceKobo) ||
+      tree.priceKobo <= 0
+    )) {
+      throw new Error("The tree catalogue returned incomplete species or pricing data.");
+    }
+    if (response.trees.length === 0) {
+      root.innerHTML = `<p class="empty-state">No tree types are currently available to list.</p>`;
+      return;
+    }
+    const currency = new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+      minimumFractionDigits: 2,
+    });
+    root.innerHTML = `<div class="tree-catalogue-grid">${response.trees.map((tree) => `
+      <article class="tree-option">
+        <h3>${escapeHtml(tree.name)}</h3>
+        ${tree.scientificName ? `<p class="tree-scientific-name">${escapeHtml(tree.scientificName)}</p>` : ""}
+        ${tree.description ? `<p>${escapeHtml(tree.description)}</p>` : ""}
+        <strong>${currency.format(tree.priceKobo / 100)}</strong>
+        <span>per tree · price configured by the project</span>
+      </article>`).join("")}</div>
+      <p class="catalogue-disclaimer">Prices are shown from the project catalogue. Online ordering and payment are not available on this website.</p>`;
+  } catch {
+    root.innerHTML = `<div class="data-state data-state--error" role="status">Tree types and prices are currently unavailable. No species or costs are estimated or invented. Please check back when the project catalogue is connected.</div>`;
+  }
 }
 
 function renderStats(stats) {
@@ -138,5 +191,6 @@ function setupLocationNotice() {
 export function initPublicPage() {
   setupRetry();
   setupLocationNotice();
+  loadTreeCatalogue();
   if (document.querySelector("[data-stat], [data-tree-count], #progress-chart")) loadPublicStats();
 }

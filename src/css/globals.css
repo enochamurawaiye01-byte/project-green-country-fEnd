@@ -45,8 +45,10 @@ p { color: var(--slate); }
 .lead { max-width: 690px; color: var(--slate); font-size: clamp(1.05rem, 1.6vw, 1.22rem); line-height: 1.75; }
 .section-heading { max-width: 720px; margin-bottom: 42px; }
 .section-heading p:last-child { margin-bottom: 0; }
-.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 12px 20px; border: 1px solid transparent; border-radius: 4px; background: var(--forest); color: var(--white); font-weight: 700; text-decoration: none; transition: background .2s ease, transform .2s ease, border-color .2s ease; }
+.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 12px 20px; border: 1px solid transparent; border-radius: 5px; background: var(--forest); color: var(--white); font-weight: 700; text-decoration: none; transition: background .2s ease, transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .button:hover { background: var(--deep); transform: translateY(-1px); }
+.button--accent { background: var(--red); color: var(--white); box-shadow: 0 7px 20px rgb(185 28 28 / 18%); }
+.button--accent:hover { background: #991b1b; box-shadow: 0 9px 24px rgb(185 28 28 / 25%); }
 .button--light { background: var(--white); color: var(--deep); }
 .button--light:hover { background: var(--pale); }
 .button--outline { border-color: currentColor; background: transparent; color: inherit; }
@@ -70,6 +72,7 @@ p { color: var(--slate); }
 .nav-links { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 34px); }
 .nav-links a { color: inherit; font-size: .92rem; font-weight: 600; text-decoration: none; transition: opacity .2s ease; }
 .nav-links a:hover, .nav-links a[aria-current="page"] { opacity: .72; }
+.nav-links .button--accent { color: var(--white); }
 .nav-toggle { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; border: 1px solid currentColor; border-radius: 3px; background: transparent; color: inherit; }
 .nav-toggle svg { width: 22px; height: 22px; }
 .site-footer { padding: 55px 0 24px; background: var(--deep); color: var(--white); }
@@ -90,6 +93,18 @@ p { color: var(--slate); }
 .hero h1 span { display: block; }
 .hero-copy { max-width: 650px; margin-bottom: 32px; color: #edf5ef; font-size: clamp(1.04rem, 1.6vw, 1.2rem); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.plant-tree-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 42px; padding: clamp(26px, 4vw, 48px); border: 1px solid #dfe9e1; border-left: 4px solid var(--red); border-radius: 8px; background: var(--white); box-shadow: var(--shadow); }
+.plant-tree-panel h2 { max-width: 640px; }
+.plant-tree-panel .lead { margin-bottom: 0; }
+.plant-tree-actions { display: grid; justify-items: start; gap: 16px; }
+.plant-tree-actions .text-link { font-size: .92rem; }
+.tree-catalogue { grid-column: 1 / -1; min-width: 0; }
+.tree-catalogue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.tree-option { display: grid; align-content: start; gap: 8px; padding: 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.tree-option h3, .tree-option p { margin: 0; }
+.tree-option strong { color: var(--forest); font-family: Manrope, sans-serif; font-size: 1.35rem; }
+.tree-option span, .tree-scientific-name, .catalogue-disclaimer { color: var(--muted); font-size: .88rem; }
+.catalogue-disclaimer { grid-column: 1 / -1; margin: 8px 0 0; }
 .hero-period { margin-top: 42px; color: #e1eee4; font-size: .88rem; letter-spacing: .04em; }
 .intro-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(38px, 8vw, 100px); }
 .editorial-image { width: 100%; min-height: 400px; max-height: 570px; object-fit: cover; }
@@ -237,7 +252,7 @@ dialog .login-panel { width: 100%; border: 0; box-shadow: var(--shadow); }
   .hero { min-height: 720px; min-height: 92svh; background-position: 55% center; }
   .hero-content { padding-top: 100px; }
   .hero-period { margin-top: 28px; }
-  .intro-grid, .target-panel, .impact-layout, .photo-band, .split-grid { grid-template-columns: 1fr; }
+  .intro-grid, .target-panel, .impact-layout, .photo-band, .split-grid, .plant-tree-panel { grid-template-columns: 1fr; }
   .editorial-image { min-height: 300px; max-height: 420px; }
   .target-panel { gap: 32px; }
   .metric-grid { grid-template-columns: repeat(2, 1fr); }

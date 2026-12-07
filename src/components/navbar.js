@@ -30,7 +30,7 @@ export function renderNavbar(targetId = "navbar") {
         </button>
         <nav class="nav-links" id="primary-navigation" aria-label="Main navigation">
           ${links.map(([href, label]) => `<a href="/${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
-          <a class="button button--light nav-support" href="/get-involved.html#support">Support the Project</a>
+          <a class="button button--accent nav-support" href="/get-involved.html#plant-tree">Plant a Tree</a>
         </nav>
       </div>
     </header>`;

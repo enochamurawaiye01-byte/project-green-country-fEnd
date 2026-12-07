@@ -19,7 +19,6 @@ export function renderFooter(targetId = "footer") {
           </div>
           <div class="footer-links" aria-label="Project information">
             <strong>Project information</strong>
-            <a href="/login.html">Staff sign in</a>
             <a href="/impact.html#verification">How progress is verified</a>
           </div>
         </div>

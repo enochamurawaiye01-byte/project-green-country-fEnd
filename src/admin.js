@@ -3,6 +3,7 @@ import { brandMarkup } from "/components/navbar.js";
 import { renderPlantingForm } from "/components/plantingForm.js";
 
 const ADMIN_ROLES = ["SUPER_ADMIN", "ADMIN", "PROGRAMME_MANAGER"];
+const TREE_MANAGER_ROLES = ["SUPER_ADMIN", "ADMIN"];
 const REVIEW_ROLES = ["SUPER_ADMIN", "ADMIN", "PROGRAMME_MANAGER", "REVIEWER"];
 const REPORT_ROLES = [...REVIEW_ROLES, "REPORT_VIEWER"];
 const numberFormat = new Intl.NumberFormat("en-NG");
@@ -40,6 +41,7 @@ function setupShell(user, page) {
     reports: "Reports",
     targets: "Targets",
   };
+  if (TREE_MANAGER_ROLES.includes(user.role)) labels.catalogue = "Tree catalogue";
   document.body.innerHTML = `
     <header class="admin-header">
       <a class="brand admin-brand" href="/admin/index.html">${brandMarkup()}</a>
@@ -474,6 +476,189 @@ async function loadTargets(root, user) {
   await refresh();
 }
 
+async function loadCatalogue(root, user) {
+  if (!TREE_MANAGER_ROLES.includes(user.role)) {
+    root.innerHTML = pageTitle("Tree catalogue", "Catalogue management is restricted.") +
+      `<div class="notice notice--error">Only super administrators and administrators can manage tree types and prices.</div>`;
+    return;
+  }
+  root.innerHTML = pageTitle("Tree catalogue", "Published active species appear in the public Plant a Tree section. Removed items are deactivated, never deleted, to preserve order history.") +
+    `<section class="admin-section"><h2>Add a tree type</h2>
+      <form id="catalogue-create" class="data-card">
+        <div class="form-grid">
+          <div class="form-field"><label for="tree-name">Tree name</label><input id="tree-name" name="name" maxlength="160" required></div>
+          <div class="form-field"><label for="tree-scientific">Scientific name</label><input id="tree-scientific" name="scientificName" maxlength="200"></div>
+          <div class="form-field form-field--full"><label for="tree-description">Description</label><textarea id="tree-description" name="description" maxlength="5000"></textarea></div>
+          <div class="form-field"><label for="tree-price">Price per tree (NGN)</label><input id="tree-price" name="price" type="number" min="0.01" step="0.01" required></div>
+          <div class="form-field"><label for="tree-image">Image URL (optional)</label><input id="tree-image" name="imageUrl" type="url" maxlength="2048"></div>
+        </div>
+        <div class="form-actions"><button class="button" type="submit">Add tree type</button></div>
+        <p class="status-line" id="catalogue-create-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="admin-section"><h2>Manage tree types and prices</h2>
+      <div id="catalogue-list"><p class="status-line">Loading tree catalogue…</p></div>
+    </section>`;
+  const list = root.querySelector("#catalogue-list");
+  const createForm = root.querySelector("#catalogue-create");
+  const createStatus = root.querySelector("#catalogue-create-status");
+  const formatPrice = (priceKobo) => new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    minimumFractionDigits: 2,
+  }).format(priceKobo / 100);
+
+  async function refresh() {
+    list.innerHTML = `<p class="status-line">Loading tree catalogue…</p>`;
+    try {
+      const result = await api("/trees/admin");
+      if (!result?.success || !Array.isArray(result.trees)) throw new Error("Unexpected tree catalogue response.");
+      list.innerHTML = result.trees.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>Tree type</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${result.trees.map((tree) => `<tr>
+          <td><strong>${escapeHtml(tree.name)}</strong>${tree.scientificName ? `<br><small>${escapeHtml(tree.scientificName)}</small>` : ""}</td>
+          <td>${Number.isSafeInteger(tree.priceKobo) ? formatPrice(tree.priceKobo) : "Not configured"}</td>
+          <td>${tree.isActive ? "Active" : "Inactive"} · ${tree.isPublished ? "Published" : "Unpublished"}</td>
+          <td><div class="table-actions">
+            <button class="button button--small button--outline" type="button" data-edit-tree="${escapeHtml(tree.id)}">Edit</button>
+            ${tree.isActive ? `<button class="button button--small" type="button" data-publish-tree="${escapeHtml(tree.id)}" data-published="${String(tree.isPublished)}" ${!Number.isSafeInteger(tree.priceKobo) || tree.priceKobo <= 0 ? "disabled" : ""}>${tree.isPublished ? "Unpublish" : "Publish"}</button>
+              <button class="button button--small button--outline" type="button" data-remove-tree="${escapeHtml(tree.id)}">Remove</button>` :
+              `<button class="button button--small" type="button" data-restore-tree="${escapeHtml(tree.id)}">Restore</button>`}
+          </div></td>
+        </tr>`).join("")}</tbody></table></div>` :
+        `<div class="empty-state">No tree types are configured. Add a verified species and price above.</div>`;
+      list.querySelectorAll("[data-edit-tree]").forEach((button) => button.addEventListener("click", () => {
+        const tree = result.trees.find((entry) => entry.id === button.dataset.editTree);
+        const price = (tree.priceKobo / 100).toFixed(2);
+        list.querySelector("#catalogue-edit")?.remove();
+        const edit = document.createElement("form");
+        edit.id = "catalogue-edit";
+        edit.className = "data-card";
+        edit.innerHTML = `<h3>Edit ${escapeHtml(tree.name)}</h3>
+          <div class="form-grid">
+            <div class="form-field"><label for="edit-tree-name">Tree name</label><input id="edit-tree-name" name="name" maxlength="160" required value="${escapeHtml(tree.name)}"></div>
+            <div class="form-field"><label for="edit-tree-scientific">Scientific name</label><input id="edit-tree-scientific" name="scientificName" maxlength="200" value="${escapeHtml(tree.scientificName || "")}"></div>
+            <div class="form-field form-field--full"><label for="edit-tree-description">Description</label><textarea id="edit-tree-description" name="description" maxlength="5000">${escapeHtml(tree.description || "")}</textarea></div>
+            <div class="form-field"><label for="edit-tree-price">Price per tree (NGN)</label><input id="edit-tree-price" name="price" type="number" min="0" step="0.01" required value="${price}"></div>
+            <div class="form-field"><label for="edit-tree-image">Image URL</label><input id="edit-tree-image" name="imageUrl" type="url" maxlength="2048" value="${escapeHtml(tree.imageUrl || "")}"></div>
+          </div>
+          <div class="form-actions"><button class="button button--small" type="submit">Save changes</button><button class="button button--small button--outline" type="button" data-cancel-edit>Cancel</button></div>
+          <p class="status-line" role="status"></p>`;
+        list.prepend(edit);
+        edit.querySelector("[data-cancel-edit]").addEventListener("click", () => edit.remove());
+        edit.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const formData = new FormData(edit);
+          const priceKobo = Math.round(Number(formData.get("price")) * 100);
+          if (!Number.isSafeInteger(priceKobo) || priceKobo < 0) {
+            edit.querySelector(".status-line").textContent = "Enter a valid NGN price.";
+            return;
+          }
+          try {
+            await api(`/trees/${encodeURIComponent(tree.id)}`, {
+              method: "PATCH",
+              body: JSON.stringify({
+                name: String(formData.get("name")).trim(),
+                scientificName: String(formData.get("scientificName")).trim() || null,
+                description: String(formData.get("description")).trim() || null,
+                imageUrl: String(formData.get("imageUrl")).trim() || null,
+                priceKobo,
+              }),
+            });
+            await refresh();
+          } catch (error) {
+            edit.querySelector(".status-line").textContent = error.message || "Unable to update tree type.";
+          }
+        });
+        edit.scrollIntoView({ behavior: "smooth", block: "center" });
+      }));
+      list.querySelectorAll("[data-publish-tree]").forEach((button) => button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          await api(`/trees/${encodeURIComponent(button.dataset.publishTree)}/publication`, {
+            method: "PATCH",
+            body: JSON.stringify({ isPublished: button.dataset.published !== "true" }),
+          });
+          await refresh();
+        } catch (error) {
+          button.disabled = false;
+          notice(list, error.message);
+        }
+      }));
+      list.querySelectorAll("[data-remove-tree]").forEach((button) => button.addEventListener("click", async () => {
+        const treeId = button.dataset.removeTree;
+        const confirmRemove = window.confirm("Remove this tree type from public planting choices? It will be unpublished and deactivated; existing order history will remain.");
+        if (!confirmRemove) return;
+        button.disabled = true;
+        try {
+          await api(`/trees/${encodeURIComponent(treeId)}/publication`, {
+            method: "PATCH",
+            body: JSON.stringify({ isPublished: false }),
+          });
+          await api(`/trees/${encodeURIComponent(treeId)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ isActive: false }),
+          });
+          await refresh();
+        } catch (error) {
+          button.disabled = false;
+          notice(list, error.message);
+        }
+      }));
+      list.querySelectorAll("[data-restore-tree]").forEach((button) => button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          await api(`/trees/${encodeURIComponent(button.dataset.restoreTree)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ isActive: true }),
+          });
+          await refresh();
+        } catch (error) {
+          button.disabled = false;
+          notice(list, error.message);
+        }
+      }));
+    } catch (error) {
+      list.innerHTML = `<div class="notice notice--error" role="alert">${escapeHtml(error.message)}<br>Catalogue management requires the approved commerce schema to be enabled and verified.</div><button class="button button--small" type="button" id="retry-catalogue">Retry</button>`;
+      list.querySelector("#retry-catalogue").addEventListener("click", refresh);
+    }
+  }
+
+  createForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = new FormData(createForm);
+    const priceKobo = Math.round(Number(data.get("price")) * 100);
+    if (!Number.isSafeInteger(priceKobo) || priceKobo <= 0) {
+      createStatus.textContent = "Enter a valid price greater than NGN 0.00.";
+      return;
+    }
+    const submit = createForm.querySelector("button[type=submit]");
+    submit.disabled = true;
+    createStatus.textContent = "Adding tree type…";
+    try {
+      await api("/trees", {
+        method: "POST",
+        body: JSON.stringify({
+          name: String(data.get("name")).trim(),
+          scientificName: String(data.get("scientificName")).trim() || null,
+          description: String(data.get("description")).trim() || null,
+          imageUrl: String(data.get("imageUrl")).trim() || null,
+          priceKobo,
+          isActive: true,
+        }),
+      });
+      createForm.reset();
+      createStatus.textContent = "Tree type added as unpublished. Publish it after checking the species and price.";
+      await refresh();
+    } catch (error) {
+      createStatus.textContent = error.message || "Unable to add tree type.";
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  await refresh();
+}
+
 export async function initAdminPage() {
   if (!getToken()) {
     window.location.replace("/login.html");
@@ -508,6 +693,7 @@ export async function initAdminPage() {
     locations: loadLocations,
     reports: loadReports,
     targets: loadTargets,
+    catalogue: loadCatalogue,
   };
   const load = pages[page] || pages.index;
   await load(root, verifiedUser);

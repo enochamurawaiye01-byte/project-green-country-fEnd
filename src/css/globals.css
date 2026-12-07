@@ -168,6 +168,21 @@ p { color: var(--slate); }
 .timeline-item span { color: var(--muted); font-size: .84rem; }
 .location-unavailable { padding: clamp(28px, 5vw, 54px); border: 1px solid #d5e0d7; background: var(--white); }
 .location-unavailable h2 { font-size: 1.65rem; }
+.verified-map-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+.verified-map-heading h2 { margin-bottom: 0; font-size: clamp(1.7rem, 3vw, 2.5rem); }
+.verified-map-heading > p { display: flex; align-items: center; gap: 9px; margin: 0; font-size: .88rem; }
+.verified-map { width: 100%; min-height: 430px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #e8eee8; }
+.verified-map-marker { border: 0; background: transparent; }
+.verified-map-marker span, .verified-map-key { display: inline-block; width: 18px; height: 18px; flex: 0 0 auto; border: 3px solid var(--white); border-radius: 50%; background: #15803d; box-shadow: 0 1px 5px rgb(0 0 0 / 35%); }
+.verified-map-key { width: 13px; height: 13px; border: 0; background: #15803d; }
+.map-attribution-note { margin: 10px 0 0; color: var(--muted); font-size: .78rem; }
+.map-attribution-note a { color: var(--forest); }
+.verified-location-list { display: grid; gap: 10px; margin-top: 20px; }
+.verified-location-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 15px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); }
+.verified-location-item h3, .verified-location-item p { margin: 0; }
+.verified-location-item h3 { font-size: 1rem; }
+.verified-location-item p { color: var(--muted); font-size: .88rem; }
+.verified-location-item strong { color: var(--forest); white-space: nowrap; }
 .involvement-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
 .involvement-item { padding: 27px 0; border-top: 2px solid var(--forest); }
 .involvement-item p { margin-bottom: 0; }
@@ -262,6 +277,8 @@ dialog .login-panel { width: 100%; border: 0; box-shadow: var(--shadow); }
   .photo-band img { min-height: 280px; max-height: 400px; }
   .steps { grid-template-columns: repeat(2, 1fr); }
   .involvement-grid { grid-template-columns: 1fr; gap: 0; }
+  .verified-map-heading { align-items: start; flex-direction: column; }
+  .verified-map { min-height: 340px; }
   .timeline { grid-template-columns: repeat(3, 1fr); row-gap: 24px; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
   .footer-grid > :first-child { grid-column: 1 / -1; }

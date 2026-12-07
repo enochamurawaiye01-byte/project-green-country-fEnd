@@ -152,11 +152,13 @@ function renderStats(stats) {
   });
 }
 
-export async function loadPublicStats() {
-  document.querySelectorAll("[data-stats-loading]").forEach((node) => {
-    node.hidden = false;
-    node.textContent = "Loading verified project data…";
-  });
+export async function loadPublicStats({ silent = false } = {}) {
+  if (!silent) {
+    document.querySelectorAll("[data-stats-loading]").forEach((node) => {
+      node.hidden = false;
+      node.textContent = "Loading verified project data…";
+    });
+  }
   try {
     const response = await api("/reports/public-stats");
     if (!response?.success || !response?.data?.projectPeriod) {
@@ -177,6 +179,18 @@ export async function loadPublicStats() {
   }
 }
 
+function setupStatsRefresh() {
+  const hasStats = document.querySelector("[data-stat], [data-tree-count], #progress-chart");
+  if (!hasStats || document.documentElement.dataset.statsRefreshReady === "true") return;
+  document.documentElement.dataset.statsRefreshReady = "true";
+  window.setInterval(() => {
+    if (document.visibilityState === "visible") loadPublicStats({ silent: true });
+  }, 60_000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") loadPublicStats({ silent: true });
+  });
+}
+
 function setupRetry() {
   document.querySelectorAll("[data-stats-retry]").forEach((button) => {
     button.addEventListener("click", () => loadPublicStats());
@@ -192,5 +206,8 @@ export function initPublicPage() {
   setupRetry();
   setupLocationNotice();
   loadTreeCatalogue();
-  if (document.querySelector("[data-stat], [data-tree-count], #progress-chart")) loadPublicStats();
+  if (document.querySelector("[data-stat], [data-tree-count], #progress-chart")) {
+    loadPublicStats();
+    setupStatsRefresh();
+  }
 }

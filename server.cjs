@@ -34,6 +34,9 @@ const server = http.createServer((request, response) => {
     response.writeHead(400).end("Invalid request path");
     return;
   }
+  if (pathname === "/admin" || pathname === "/admin/") {
+    pathname = "/admin/index.html";
+  }
   const filename = resolveFile(pathname);
   if (!filename) {
     response.writeHead(403).end("Forbidden");
